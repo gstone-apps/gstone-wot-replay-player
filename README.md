@@ -1,5 +1,7 @@
 # gStone WoT Replay Player
 
+<img src="docs/gstone.svg" alt="gStone logo" width="96">
+
 World of Tanks Replay Viewer/Player for Linux.
 
 ![gStone WoT Replay Player](docs/montage.png)
