@@ -1,0 +1,16 @@
+#!/bin/bash
+# gStone WoT Replay Player AppImage entry point.
+if [ -z "${APPDIR}" ]; then
+    self=$(readlink -f -- "$0")
+    export APPDIR="${self%/*}"
+fi
+if [ -f "${APPDIR}/opt/_internal/certs.pem" ]; then
+    export SSL_CERT_FILE="${APPDIR}/opt/_internal/certs.pem"
+fi
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONNOUSERSITE=1
+unset PYTHONPATH PYTHONHOME
+if [ -d "${APPDIR}/usr/lib" ]; then
+    export LD_LIBRARY_PATH="${APPDIR}/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+exec "$APPDIR/opt/python3.13/bin/python3.13" -s "$APPDIR/opt/app/wot_replay_player.py" "$@"

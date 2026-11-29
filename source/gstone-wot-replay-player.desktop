@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=gStone WoT Replay Player
+Comment=Play World of Tanks replays
+Exec=env PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM="xcb;wayland" python3 wot_replay_player.py
+Icon=gstone-wot-replay-player
+Terminal=false
+Categories=Game;
+StartupNotify=true
+StartupWMClass=gstone-wot-replay-player
+X-AppImage-Version=1.9
