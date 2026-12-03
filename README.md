@@ -35,7 +35,7 @@ Settings has Add to menu and Remove from menu if you change your mind.
 Or open a terminal in that folder and use:
 
 ```sh
-chmod +x gStone-WoT-Replay-Player-1.9-x86_64.AppImage
+chmod +x gStone-WoT-Replay-Player-1.9.1-x86_64.AppImage
 ```
 
 ## Performance note
@@ -69,7 +69,7 @@ python3 source/wot_replay_player.py
 
 If you feel this application has merit, please support us. It would be greatly appreciated.
 
-[Support gStone on Ko-fi](https://ko-fi.com/fletchgstone)
+[Support gStone on Ko-fi](https://ko-fi.com/fletchgstoneapps)
 
 ## Licence
 

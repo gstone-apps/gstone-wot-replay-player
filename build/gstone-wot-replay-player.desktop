@@ -9,4 +9,4 @@ Terminal=false
 Categories=Game;
 StartupNotify=true
 StartupWMClass=gstone-wot-replay-player
-X-AppImage-Version=1.9
+X-AppImage-Version=1.9.1

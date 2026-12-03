@@ -17,8 +17,8 @@ if [ ! -f "$RUNTIME" ] || [ ! -f "$TOOL" ]; then
 fi
 WORK=${WORK:-/tmp/gstone-wot-pack}
 APPDIR=$WORK/AppDir
-OUT=$ROOT/appimages/1.9
-NAME=gStone-WoT-Replay-Player-1.9-x86_64.AppImage
+OUT=$ROOT/appimages/1.9.1
+NAME=gStone-WoT-Replay-Player-1.9.1-x86_64.AppImage
 
 rm -rf "$WORK"
 mkdir -p "$WORK" "$OUT"
@@ -39,7 +39,7 @@ cp "$ROOT/source/install.sh" "$APPDIR/opt/app/install.sh"
 cp "$ROOT/build/libs/"*.so.* "$APPDIR/usr/lib/"
 cp "$ROOT/build/libs/NOTICE.txt" "$APPDIR/opt/app/licenses/xcb-NOTICE.txt"
 cp "$ROOT/build/libs/copyright/"* "$APPDIR/opt/app/licenses/"
-printf '%s\n' '2026.11.29' > "$APPDIR/opt/app/build_date.txt"
+printf '%s\n' '2026.12.03' > "$APPDIR/opt/app/build_date.txt"
 
 python3 - "$APPDIR/usr/lib" <<'PY'
 import re
