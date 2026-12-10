@@ -1,6 +1,6 @@
 # gStone WoT Replay Player
 
-Version 2.0.1. Windows. Text starts at the desktop's font size. A− and A+ change the whole window together.
+Version 2.0.2. Windows. Text starts at the desktop's font size. A− and A+ change the whole window together.
 
 One window lists `.wotreplay` files, newest first. Enter or a double-click plays the selected replay. Delete asks first (No is the default), then moves that file to the Recycle Bin. The file can be restored. It is never removed permanently by this program.
 
@@ -48,7 +48,7 @@ On Windows, install Inno Setup 6, then from the project folder:
 build\build-windows.bat
 ```
 
-That writes `dist\gStone-WoT-Replay-Player-2.0.1-Setup.exe`. It does not need administrator rights to run.
+That writes `dist\gStone-WoT-Replay-Player-2.0.2-Setup.exe`. It does not need administrator rights to run.
 
 ## Licence
 

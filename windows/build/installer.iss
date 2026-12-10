@@ -1,8 +1,8 @@
-; gStone WoT Replay Player 2.0.1
+; gStone WoT Replay Player 2.0.2
 ; Per-user installer. No admin, no services, no file-type takeover.
 
 #define MyAppName "gStone WoT Replay Player"
-#define MyAppVersion "2.0.1"
+#define MyAppVersion "2.0.2"
 #define MyAppPublisher "gStone"
 #define MyAppId "gstone-wot-replay-player"
 #define MyAppExeName "gStone WoT Replay Player.exe"
@@ -20,7 +20,7 @@ DisableProgramGroupPage=yes
 DisableWelcomePage=no
 PrivilegesRequired=lowest
 OutputDir=..\dist
-OutputBaseFilename=gStone-WoT-Replay-Player-2.0.1-Setup
+OutputBaseFilename=gStone-WoT-Replay-Player-2.0.2-Setup
 SetupIconFile=..\source\gstone.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
@@ -34,7 +34,7 @@ RestartApplications=no
 
 [Tasks]
 Name: startmenuicon; Description: "Start menu shortcut"; GroupDescription: "Shortcuts:"
-Name: desktopicon; Description: "Desktop shortcut"; GroupDescription: "Shortcuts:"; Flags: unchecked
+Name: desktopicon; Description: "Desktop shortcut"; GroupDescription: "Shortcuts:"
 
 [Files]
 Source: "..\dist\gStone WoT Replay Player\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

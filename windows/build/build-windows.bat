@@ -15,5 +15,5 @@ if not defined ISCC (
 )
 "%ISCC%" "build\installer.iss"
 if errorlevel 1 exit /b 1
-echo Built dist\gStone-WoT-Replay-Player-2.0.1-Setup.exe
+echo Built dist\gStone-WoT-Replay-Player-2.0.2-Setup.exe
 exit /b 0

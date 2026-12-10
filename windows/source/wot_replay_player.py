@@ -59,7 +59,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-APP_VERSION = "2.0.1"
+APP_VERSION = "2.0.2"
 APP_ID = "gstone-wot-replay-player"
 APP_TITLE = "gStone WoT Replay Player"
 MENU_ADD = "Add to menu"
@@ -2721,7 +2721,7 @@ def self_test() -> int:
     os.environ["GSTONE_WOT_SELF_TEST"] = "1"
     if os.environ.get("QT_QPA_PLATFORM") != "offscreen":
         _fail("expected offscreen")
-    if APP_VERSION != "2.0.1":
+    if APP_VERSION != "2.0.2":
         _fail("version")
     if "Noto Sans" not in QFontDatabase.families():
         _fail("Noto Sans did not load")
@@ -2785,9 +2785,9 @@ def self_test() -> int:
         "{localappdata}\\Programs\\gStone\\WoT Replay Player",
         "Also remove your settings?",
         "MB_DEFBUTTON2",
-        "gStone-WoT-Replay-Player-2.0.1-Setup",
+        "gStone-WoT-Replay-Player-2.0.2-Setup",
         'MyAppPublisher "gStone"',
-        'MyAppVersion "2.0.1"',
+        'MyAppVersion "2.0.2"',
         "Open gStone WoT Replay Player",
         "Start menu shortcut",
         "Desktop shortcut",
@@ -2800,8 +2800,11 @@ def self_test() -> int:
         _fail("support url in installer")
     if "fletchgtoneapps" in iss or "fletchgstone\"" in source:
         _fail("old support url")
-    if "startmenuicon" not in iss or "Flags: unchecked" not in iss:
-        _fail("shortcut defaults")
+    if "startmenuicon" not in iss or "desktopicon" not in iss:
+        _fail("shortcut tasks")
+    # 2.0.2: desktop shortcut is ticked by default, so no task may be unchecked.
+    if "unchecked" in iss:
+        _fail("a shortcut task is unchecked")
 
     parsed = parse_replay_name("20241128_1500_ussr-R109_T54S_28_el_halluf.wotreplay")
     if parsed is None or parsed[1] != "R109_T54S" or parsed[2] != "el halluf":
@@ -3318,7 +3321,7 @@ def self_test() -> int:
         needed = label.heightForWidth(label.width()) if label.wordWrap() else label.sizeHint().height()
         if needed > 0 and label.height() + 2 < needed:
             _fail(f"clipped {label.objectName()} {label.height()} < {needed}")
-    if about.findChild(QLabel, "aboutVersion").text() != "Version 2.0.1":
+    if about.findChild(QLabel, "aboutVersion").text() != "Version 2.0.2":
         _fail("about version")
     about_title = about.findChild(QLabel, "aboutTitle")
     about_version = about.findChild(QLabel, "aboutVersion")
