@@ -4,7 +4,7 @@
 
 World of Tanks Replay Viewer/Player for Linux.
 
-**Windows:** download [gStone-WoT-Replay-Player-2.0.1-Setup.exe](https://github.com/gstone-apps/gstone-wot-replay-player/releases/tag/v2.0.1) (version 2.0.1). The Windows source is in the [windows](windows/) folder.
+**Windows:** download [gStone-WoT-Replay-Player-2.0.2-Setup.exe](https://github.com/gstone-apps/gstone-wot-replay-player/releases/tag/v2.0.2) (version 2.0.2). The Windows source is in the [windows](windows/) folder.
 
 ![gStone WoT Replay Player](docs/montage.png)
 
