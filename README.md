@@ -80,3 +80,5 @@ If you feel this application has merit, please support us. It would be greatly a
 - The AppImage includes six xcb libraries built for Ubuntu 22.04. Their copyright notices are in build/libs/copyright/
 - Not associated with or endorsed by Wargaming. World of Tanks is a trademark of Wargaming
 - Made by Fletch. © Wayne Fletcher
+
+**How these apps are built:** I design and test every app myself, with Cursor and Grok Bot helping write and review the code. Every release is checked by two separate systems, tested on clean machines before it goes up, and the full source code is open on GitHub for anyone to inspect.

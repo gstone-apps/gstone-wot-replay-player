@@ -1,0 +1,8 @@
+*-BRIEF*.md
+BRIEF-*.md
+*.ods
+*.bak-*
+__pycache__/
+dist/
+.claude/
+.cursor/

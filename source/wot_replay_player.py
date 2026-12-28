@@ -80,10 +80,7 @@ ACCENT_DARK = "#A9CFCA"
 ON_ACCENT = "#1C1915"
 GLOW = "#5FA8A0"
 
-ABOUT_CREDIT = (
-    "Designed and tested by Fletch, built with the help of Manny "
-    "and with the help of AI coding tools."
-)
+ABOUT_CREDIT = "Built by Wayne Fletcher (gStone)."
 ABOUT_COPYRIGHT = "Copyright (c) 2026 Wayne Fletcher"
 ABOUT_LICENCE = "Free and open source under the GNU GPL v3 or later."
 ABOUT_USES = (

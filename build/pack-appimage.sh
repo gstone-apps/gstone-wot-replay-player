@@ -15,13 +15,13 @@ if [ ! -f "$RUNTIME" ] || [ ! -f "$TOOL" ]; then
     echo "Set RUNTIME to the gStone Sticky Notes AppImage and TOOL to appimagetool." >&2
     exit 1
 fi
-WORK=${WORK:-/tmp/gstone-wot-pack}
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/gstone-wot-pack.XXXXXX")
+trap 'rm -rf -- "$WORK"' EXIT
 APPDIR=$WORK/AppDir
 OUT=$ROOT/appimages/1.9.1
 NAME=gStone-WoT-Replay-Player-1.9.1-x86_64.AppImage
 
-rm -rf "$WORK"
-mkdir -p "$WORK" "$OUT"
+mkdir -p "$OUT"
 cd "$WORK"
 "$RUNTIME" --appimage-extract >/dev/null
 mv squashfs-root "$APPDIR"
