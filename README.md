@@ -40,7 +40,7 @@ Settings has Add to menu and Remove from menu if you change your mind.
 Or open a terminal in that folder and use:
 
 ```sh
-chmod +x gStone-WoT-Replay-Player-1.9.1-x86_64.AppImage
+chmod +x gStone-WoT-Replay-Player-1.9.2-x86_64.AppImage
 ```
 
 ## Performance note
@@ -80,7 +80,7 @@ If you feel this application has merit, please support us. It would be greatly a
 
 - Free software under the GNU GPL v3. See LICENSE
 - Noto Sans is under the SIL Open Font License 1.1. See source/fonts/OFL.txt
-- The AppImage includes six xcb libraries built for Ubuntu 22.04. Their copyright notices are in build/libs/copyright/
+- The AppImage includes six xcb libraries and the keyboard libraries built for Ubuntu 22.04. Their copyright notices are in build/libs/copyright/
 - Not associated with or endorsed by Wargaming. World of Tanks is a trademark of Wargaming
 - Made by Fletch. © Wayne Fletcher
 

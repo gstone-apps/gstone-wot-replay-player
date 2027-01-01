@@ -59,7 +59,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-APP_VERSION = "1.9.1"
+APP_VERSION = "1.9.2"
 APP_ID = "gstone-wot-replay-player"
 APP_TITLE = "gStone WoT Replay Player"
 MENU_QUESTION = "Add gStone WoT Replay Player to your app menu?"
@@ -2736,7 +2736,7 @@ def self_test() -> int:
     os.environ["GSTONE_WOT_SELF_TEST"] = "1"
     if os.environ.get("QT_QPA_PLATFORM") != "offscreen":
         _fail("expected offscreen")
-    if APP_VERSION != "1.9.1":
+    if APP_VERSION != "1.9.2":
         _fail("version")
     if SUPPORT_URL != "https://ko-fi.com/fletchgstoneapps":
         _fail("support url")
@@ -2758,7 +2758,7 @@ def self_test() -> int:
     desktop = (source_dir() / f"{APP_ID}.desktop").read_text(encoding="utf-8")
     if "MimeType" in desktop or "wotreplay" in desktop.casefold():
         _fail("desktop file associates replays")
-    if "X-AppImage-Version=1.9.1" not in desktop:
+    if "X-AppImage-Version=1.9.2" not in desktop:
         _fail("desktop version")
     personal = ("/ho" + "me/", "Bot-" + "info", "557c" + "2535")
     if any(token in source for token in personal):
@@ -3231,7 +3231,7 @@ def self_test() -> int:
         needed = label.heightForWidth(label.width()) if label.wordWrap() else label.sizeHint().height()
         if needed > 0 and label.height() + 2 < needed:
             _fail(f"clipped {label.objectName()} {label.height()} < {needed}")
-    if about.findChild(QLabel, "aboutVersion").text() != "Version 1.9.1":
+    if about.findChild(QLabel, "aboutVersion").text() != "Version 1.9.2":
         _fail("about version")
     about_title = about.findChild(QLabel, "aboutTitle")
     about_version = about.findChild(QLabel, "aboutVersion")
@@ -3392,7 +3392,7 @@ def self_test() -> int:
     window.store.set_menu_choice("yes")
     apply_saved_menu(window.store)
     written = old_desktop.read_text(encoding="utf-8")
-    if "X-AppImage-Version=1.9.1" not in written or "MimeType" in written:
+    if "X-AppImage-Version=1.9.2" not in written or "MimeType" in written:
         _fail("menu was not updated after Yes")
     remove_user_desktop()
     if old_desktop.exists() or user_icon_file().exists():
