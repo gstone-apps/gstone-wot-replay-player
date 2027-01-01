@@ -59,7 +59,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-APP_VERSION = "1.9.2"
+APP_VERSION = "1.9.3"
 APP_ID = "gstone-wot-replay-player"
 APP_TITLE = "gStone WoT Replay Player"
 MENU_QUESTION = "Add gStone WoT Replay Player to your app menu?"
@@ -128,6 +128,34 @@ XCB_SONAMES = (
     "libxcb-render-util.so.0",
     "libxcb-xinerama.so.0",
 )
+
+
+def host_process_env(base: dict[str, str] | None = None) -> dict[str, str]:
+    """Environment for host programs such as gio, Steam, and Wine."""
+    env = dict(os.environ if base is None else base)
+    appdir = env.get("APPDIR") or os.environ.get("APPDIR")
+    if not appdir:
+        return env
+    lib = str(Path(appdir) / "usr" / "lib")
+    fallback = str(Path(appdir) / "usr" / "lib" / "fallback")
+    run_fallback = (
+        env.get("GSTONE_WOT_FALLBACK_DIR")
+        or os.environ.get("GSTONE_WOT_FALLBACK_DIR")
+        or ""
+    )
+    skip = {lib, fallback}
+    if run_fallback:
+        skip.add(run_fallback)
+    parts = [
+        part
+        for part in env.get("LD_LIBRARY_PATH", "").split(":")
+        if part and part not in skip
+    ]
+    if parts:
+        env["LD_LIBRARY_PATH"] = ":".join(parts)
+    else:
+        env.pop("LD_LIBRARY_PATH", None)
+    return env
 
 REGION_ORDER = {"eu": 0, "na": 1, "asia": 2, "ru": 3, "cn": 4}
 WALK_PRUNE = {
@@ -852,7 +880,7 @@ def make_launch_plan(
     if extra_error:
         empty.error = extra_error
         return empty
-    env = dict(os.environ if base_env is None else base_env)
+    env = host_process_env(os.environ if base_env is None else base_env)
     win = windows_replay(replay, game_dir)
     if mode == "wine":
         problems = wine_field_errors(wine_prefix, wine_runner)
@@ -867,6 +895,7 @@ def make_launch_plan(
         env["WINEPREFIX"] = str(prefix.resolve())
         env.update(extra)
         apply_display_fallback(env)
+        env = host_process_env(env)
         empty.cmd = [runner, str(exe), win]
         empty.cwd = str(game_dir)
         empty.env = env
@@ -895,6 +924,7 @@ def make_launch_plan(
     env["STEAM_COMPAT_APP_ID"] = APP_ID_STEAM
     env.update(extra)
     apply_display_fallback(env)
+    env = host_process_env(env)
     sniper = find_sniper(steam_root, game_dir)
     if sniper is not None:
         cmd = [str(sniper), "--verb=run", "--", str(proton), "run", str(exe), win]
@@ -920,7 +950,7 @@ def spawn(plan: LaunchPlan) -> str:
             subprocess.Popen(
                 plan.cmd,
                 cwd=plan.cwd,
-                env=plan.env,
+                env=host_process_env(plan.env),
                 stdin=subprocess.DEVNULL,
                 stdout=log,
                 stderr=subprocess.STDOUT,
@@ -938,6 +968,7 @@ def start_steam(argv: list[str]) -> str:
         with log_file.open("ab", buffering=0) as log:
             subprocess.Popen(
                 argv,
+                env=host_process_env(),
                 stdin=subprocess.DEVNULL,
                 stdout=log,
                 stderr=subprocess.STDOUT,
@@ -952,6 +983,7 @@ def game_is_running(run=None) -> bool:
     runner = subprocess.run if run is None else run
     result = runner(
         ["pgrep", "-u", str(os.getuid()), "-f", "[Ww]orldOfTanks\\.exe"],
+        env=host_process_env(),
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
@@ -963,12 +995,14 @@ def steam_is_ready(run=None) -> bool:
     user = str(os.getuid())
     steam = runner(
         ["pgrep", "-u", user, "-x", "steam"],
+        env=host_process_env(),
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
     if steam.returncode != 0:
         flatpak = runner(
             ["pgrep", "-u", user, "-f", "com.valvesoftware.Steam"],
+            env=host_process_env(),
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
@@ -976,6 +1010,7 @@ def steam_is_ready(run=None) -> bool:
             return False
     helper = runner(
         ["pgrep", "-u", user, "-f", "steamwebhelper"],
+        env=host_process_env(),
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
@@ -1096,6 +1131,7 @@ def move_to_trash(path: Path, replays_dir: Path, run=None) -> tuple[bool, str]:
     try:
         result = runner(
             ["gio", "trash", "--", str(target)],
+            env=host_process_env(),
             capture_output=True,
             text=True,
             check=False,
@@ -1881,6 +1917,7 @@ def open_support(_url: str = SUPPORT_URL) -> None:
         return
     subprocess.run(
         ["xdg-open", SUPPORT_URL],
+        env=host_process_env(),
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -2736,7 +2773,7 @@ def self_test() -> int:
     os.environ["GSTONE_WOT_SELF_TEST"] = "1"
     if os.environ.get("QT_QPA_PLATFORM") != "offscreen":
         _fail("expected offscreen")
-    if APP_VERSION != "1.9.2":
+    if APP_VERSION != "1.9.3":
         _fail("version")
     if SUPPORT_URL != "https://ko-fi.com/fletchgstoneapps":
         _fail("support url")
@@ -2758,7 +2795,7 @@ def self_test() -> int:
     desktop = (source_dir() / f"{APP_ID}.desktop").read_text(encoding="utf-8")
     if "MimeType" in desktop or "wotreplay" in desktop.casefold():
         _fail("desktop file associates replays")
-    if "X-AppImage-Version=1.9.2" not in desktop:
+    if "X-AppImage-Version=1.9.3" not in desktop:
         _fail("desktop version")
     personal = ("/ho" + "me/", "Bot-" + "info", "557c" + "2535")
     if any(token in source for token in personal):
@@ -3231,7 +3268,7 @@ def self_test() -> int:
         needed = label.heightForWidth(label.width()) if label.wordWrap() else label.sizeHint().height()
         if needed > 0 and label.height() + 2 < needed:
             _fail(f"clipped {label.objectName()} {label.height()} < {needed}")
-    if about.findChild(QLabel, "aboutVersion").text() != "Version 1.9.2":
+    if about.findChild(QLabel, "aboutVersion").text() != "Version 1.9.3":
         _fail("about version")
     about_title = about.findChild(QLabel, "aboutTitle")
     about_version = about.findChild(QLabel, "aboutVersion")
@@ -3392,7 +3429,7 @@ def self_test() -> int:
     window.store.set_menu_choice("yes")
     apply_saved_menu(window.store)
     written = old_desktop.read_text(encoding="utf-8")
-    if "X-AppImage-Version=1.9.2" not in written or "MimeType" in written:
+    if "X-AppImage-Version=1.9.3" not in written or "MimeType" in written:
         _fail("menu was not updated after Yes")
     remove_user_desktop()
     if old_desktop.exists() or user_icon_file().exists():

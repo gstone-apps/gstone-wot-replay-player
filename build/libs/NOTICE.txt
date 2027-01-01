@@ -9,11 +9,29 @@ on the computer is not mixed with the older libxkbcommon-x11.
 - libxcb-keysyms1 0.4.0-1build3
 - libxcb-render-util0 0.3.9-1build3
 - libxcb-xinerama0 1.14-3ubuntu3
+- libxcb-util1 0.4.0-1build2
 - libxcb-xkb1 1.14-3ubuntu3
+- libxcb-render0 1.14-3ubuntu3
+- libxcb-shape0 1.14-3ubuntu3
 - libxkbcommon0 1.4.0-1
 - libxkbcommon-x11-0 1.4.0-1
+- libdbus-1-3 1.12.20-2ubuntu4.3
+- libglib2.0-0 2.72.4-0ubuntu2.11
+- libpcre3 2:8.39-13ubuntu0.22.04.1
+- libfontconfig1 2.13.1-4.2ubuntu5
+- libegl1 1.4.0-1
+- libglvnd0 1.4.0-1
 
 libxkbcommon0 and libxkbcommon-x11-0 are the same Ubuntu 22.04 package version.
+libglib2.0-0 also provides libgthread-2.0. libpcre3 is bundled because that
+glib build needs libpcre.so.3. libglvnd0 provides libGLdispatch.so.0, which
+libEGL needs.
+glib, libpcre, fontconfig, libEGL, libGLdispatch, and libdbus are used only
+when the computer does not already have them. A newer desktop keeps its own
+copies.
+libGL, libX11, libxcb, and freetype are not bundled. They come from the computer.
 
 Copyright notices are in the copyright folder. The xcb libraries use the
 MIT / X Consortium licence. libxkbcommon uses the MIT / X Consortium licence.
+libdbus uses the GPL-2+ or AFL-2.1 licence. glib uses the LGPL. fontconfig
+uses the fontconfig licence. libegl1 and libglvnd0 use the MIT licence.

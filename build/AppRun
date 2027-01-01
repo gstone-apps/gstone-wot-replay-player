@@ -13,4 +13,125 @@ unset PYTHONPATH PYTHONHOME
 if [ -d "${APPDIR}/usr/lib" ]; then
     export LD_LIBRARY_PATH="${APPDIR}/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 fi
-exec "$APPDIR/opt/python3.13/bin/python3.13" -s "$APPDIR/opt/app/wot_replay_player.py" "$@"
+
+# Use a private folder of Ubuntu 22.04 copies only for sonames the computer
+# is missing. Never put the whole fallback directory on LD_LIBRARY_PATH, so a
+# newer desktop keeps its own glib, fontconfig, EGL, GLdispatch, and dbus.
+FALLBACK_RUN=""
+PYTHON_PID=""
+cleanup_fallback() {
+    if [ -n "${FALLBACK_RUN}" ]; then
+        rm -rf -- "${FALLBACK_RUN}"
+        FALLBACK_RUN=""
+    fi
+}
+forward_signal() {
+    sig=$1
+    if [ -n "${PYTHON_PID}" ]; then
+        kill -s "$sig" "$PYTHON_PID" 2>/dev/null || true
+    fi
+}
+trap cleanup_fallback EXIT
+trap 'forward_signal HUP' HUP
+trap 'forward_signal INT' INT
+trap 'forward_signal TERM' TERM
+
+host_has_soname() {
+    soname=$1
+    ldconfig_bin=""
+    if [ -x /sbin/ldconfig ]; then
+        ldconfig_bin=/sbin/ldconfig
+    elif [ -x /usr/sbin/ldconfig ]; then
+        ldconfig_bin=/usr/sbin/ldconfig
+    fi
+    if [ -n "$ldconfig_bin" ]; then
+        # Match x86-64 only inside the bracketed architecture field, not the path.
+        if "$ldconfig_bin" -p 2>/dev/null | grep -F "	${soname} (" | grep -Eq '\([^)]*x86-64'; then
+            return 0
+        fi
+        return 1
+    fi
+    for dir in /lib/x86_64-linux-gnu /usr/lib/x86_64-linux-gnu /lib64 /usr/lib /usr/lib64; do
+        if [ -e "$dir/$soname" ]; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+append_library_path() {
+    extra=$1
+    if [ -z "$extra" ]; then
+        return 0
+    fi
+    current="${LD_LIBRARY_PATH:-}"
+    if [ -z "$current" ]; then
+        export LD_LIBRARY_PATH="$extra"
+        return 0
+    fi
+    case "$current" in
+        *:) export LD_LIBRARY_PATH="${current}${extra}" ;;
+        *) export LD_LIBRARY_PATH="${current}:${extra}" ;;
+    esac
+}
+
+if [ -d "${APPDIR}/usr/lib/fallback" ]; then
+    missing=""
+    need_glib=0
+    need_gthread=0
+    for soname in \
+        libglib-2.0.so.0 \
+        libgthread-2.0.so.0 \
+        libfontconfig.so.1 \
+        libEGL.so.1 \
+        libGLdispatch.so.0 \
+        libdbus-1.so.3
+    do
+        if ! host_has_soname "$soname"; then
+            missing="${missing} ${soname}"
+            case "$soname" in
+                libglib-2.0.so.0) need_glib=1 ;;
+                libgthread-2.0.so.0) need_gthread=1 ;;
+            esac
+        fi
+    done
+    if [ "$need_glib" -eq 1 ] || [ "$need_gthread" -eq 1 ]; then
+        if ! host_has_soname libpcre.so.3; then
+            missing="${missing} libpcre.so.3"
+        fi
+    fi
+    if [ -n "$missing" ]; then
+        runtime_base=""
+        if [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -d "$XDG_RUNTIME_DIR" ] && [ -w "$XDG_RUNTIME_DIR" ]; then
+            runtime_base="$XDG_RUNTIME_DIR"
+        elif [ -n "${TMPDIR:-}" ]; then
+            runtime_base="$TMPDIR"
+        else
+            runtime_base="/tmp"
+        fi
+        FALLBACK_RUN=$(mktemp -d "${runtime_base}/gstone-wot-fallback.XXXXXX" 2>/dev/null) || FALLBACK_RUN=""
+        if [ -n "$FALLBACK_RUN" ] && [ -d "$FALLBACK_RUN" ]; then
+            chmod 700 "$FALLBACK_RUN"
+            for soname in $missing; do
+                ln -s "${APPDIR}/usr/lib/fallback/${soname}" "${FALLBACK_RUN}/${soname}"
+            done
+            export GSTONE_WOT_FALLBACK_DIR="$FALLBACK_RUN"
+            append_library_path "$FALLBACK_RUN"
+        else
+            FALLBACK_RUN=""
+        fi
+    fi
+fi
+
+"$APPDIR/opt/python3.13/bin/python3.13" -s "$APPDIR/opt/app/wot_replay_player.py" "$@" &
+PYTHON_PID=$!
+status=0
+while true; do
+    wait "$PYTHON_PID"
+    status=$?
+    if ! kill -0 "$PYTHON_PID" 2>/dev/null; then
+        break
+    fi
+done
+PYTHON_PID=""
+exit "$status"
