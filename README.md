@@ -2,7 +2,8 @@
 
 <img src="docs/gstone.svg" alt="gStone logo" width="96">
 
-World of Tanks Replay Viewer/Player for Linux.
+World of Tanks Replay Viewer/Player for Linux.\
+For Linux and Windows
 
 More gStone apps: https://gstone-apps.github.io/
 
